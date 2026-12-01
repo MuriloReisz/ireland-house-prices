@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Irish homes really sell for · Property Price Register dashboard</title>
+<meta name="description" content="Median sale prices for every county in Ireland since 2010, from the official Residential Property Price Register.">
+<style>
+.viz-root{color-scheme:light;--surface-0:#f6f6f4;--surface-1:#ffffff;--border:#e4e4e0;--grid:#ececea;--text-primary:#191919;--text-secondary:#666666;--series-1:#257de0;--series-2:#f47230;--up:#257de0;--down:#ec4647;--muted:#c9c9c4}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface-0:#111111;--surface-1:#191919;--border:#2c2c2c;--grid:#262626;--text-primary:#efefef;--text-secondary:#9c9c9c;--series-1:#338ced;--series-2:#e76624;--up:#338ced;--down:#eb6263;--muted:#3a3a3a}}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;--surface-0:#111111;--surface-1:#191919;--border:#2c2c2c;--grid:#262626;--text-primary:#efefef;--text-secondary:#9c9c9c;--series-1:#338ced;--series-2:#e76624;--up:#338ced;--down:#eb6263;--muted:#3a3a3a}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif}
+.viz-root{background:var(--surface-0);color:var(--text-primary);min-height:100vh;padding:40px 20px 60px}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.02em;margin:0 0 6px;line-height:1.1}
+.lede{color:var(--text-secondary);margin:0 0 28px;max-width:720px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.tile,.card{background:var(--surface-1);border:1px solid var(--border);border-radius:14px}
+.tile{padding:16px 18px}
+.tile .k{font-size:13px;color:var(--text-secondary)}
+.tile .v{font-size:28px;font-weight:650;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile .s{font-size:13px;color:var(--text-secondary)}
+.card{padding:20px 20px 12px;margin-bottom:16px}
+.card h2{font-size:17px;margin:0}
+.card .sub{font-size:13px;color:var(--text-secondary);margin:2px 0 10px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+select,button{font:inherit;color:var(--text-primary);background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--text-secondary)}
+.legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--text-secondary);font-size:12px}
+.tip{position:fixed;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.12);opacity:0;transition:opacity .08s;z-index:9;font-variant-numeric:tabular-nums}
+.tip b{display:block}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--text-secondary);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums;margin-top:8px}
+th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--grid)}
+th:first-child,td:first-child{text-align:left}
+footer{color:var(--text-secondary);font-size:13px;margin-top:24px}
+footer a{color:inherit}
+.theme{float:right}
+</style>
+</head>
+<body>
+<div class="viz-root"><div class="wrap">
+  <button class="theme" id="theme" aria-label="Switch light or dark mode">◐</button>
+  <h1>What Irish homes really sell for</h1>
+  <p class="lede">Median sale prices from the official Residential Property Price Register: every home sold at full market price in Ireland since 2010, <span id="nsales"></span> sales in all. Hover any chart for exact figures.</p>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="card">
+    <h2>National median sale price, by month</h2>
+    <div class="sub">All counties, full-market-price sales. Recent months fill in late as sales are declared.</div>
+    <div id="c1"></div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div><h2>Median price by county, <span class="yr"></span></h2>
+      <div class="sub">Sorted by price. The figure on the right is the change on the year before.</div></div>
+    </div>
+    <div id="c2"></div>
+    <details><summary>Show as a table</summary><div id="t2"></div></details>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div><h2>One county against the national median</h2><div class="sub">Yearly median sale price</div></div>
+      <div class="row"><label for="county" class="sub" style="margin:0">County</label><select id="county"></select></div>
+    </div>
+    <div class="legend" id="lg3"></div>
+    <div id="c3"></div>
+  </div>
+
+  <footer>Data: Residential Property Price Register, Property Services Regulatory Authority (propertypriceregister.ie), CC BY 4.0. Excludes sales marked "not full market price". New homes are often listed without 13.5% VAT, so add it when you compare with second-hand homes. Built by Murilo Reis with Python and plain SVG.</footer>
+</div></div>
+<div class="tip" id="tip"></div>
+<script>
+const D = /*DATA*/null;
+const eur = v => "€" + Math.round(v).toLocaleString("en-IE");
+const eurK = v => "€" + Math.round(v/1000) + "k";
+const pct = v => (v >= 0 ? "+" : "") + v.toFixed(1) + "%";
+const css = n => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(n).trim();
+const years = Object.keys(D.year).sort();
+const lastY = years[years.length-1], prevY = years[years.length-2];
+const counties = [...new Set(Object.keys(D.countyYear).map(k => k.split("|")[0]))].sort();
+const cy = (c, y) => D.countyYear[c + "|" + y];
+const tip = document.getElementById("tip");
+function showTip(e, html){tip.innerHTML = html; tip.style.opacity = 1; const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8); tip.style.left = x + "px"; tip.style.top = (e.clientY - tip.offsetHeight - 10) + "px";}
+function hideTip(){tip.style.opacity = 0}
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent){const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e}
+function niceMax(v){const p = Math.pow(10, Math.floor(Math.log10(v))); return Math.ceil(v / p * 2) / 2 * p}
+
+document.getElementById("nsales").textContent = Object.values(D.year).reduce((a, b) => a + b.count, 0).toLocaleString("en-IE");
+document.querySelectorAll(".yr").forEach(s => s.textContent = lastY + " so far");
+
+// Tiles
+(function(){
+  const now = D.year[lastY], prev = D.year[prevY];
+  const ranked = counties.filter(c => cy(c, lastY)).sort((a, b) => cy(b, lastY).median - cy(a, lastY).median);
+  const tiles = [
+    ["National median, " + lastY, eur(now.median), pct((now.median/prev.median - 1)*100) + " on " + prevY],
+    ["Homes sold in " + lastY, now.count.toLocaleString("en-IE"), "so far this year"],
+    ["Most expensive county", ranked[0], eur(cy(ranked[0], lastY).median) + " median"],
+    ["Most affordable county", ranked[ranked.length-1], eur(cy(ranked[ranked.length-1], lastY).median) + " median"],
+  ];
+  document.getElementById("tiles").innerHTML = tiles.map(t => `<div class="tile"><div class="k">${t[0]}</div><div class="v">${t[1]}</div><div class="s">${t[2]}</div></div>`).join("");
+})();
+
+// Chart 1: monthly line with crosshair
+function lineChart(host, pts, opts){
+  host.innerHTML = "";
+  const W = host.clientWidth || 1000, H = opts.h || 300, m = {l: 52, r: 16, t: 10, b: 26};
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": opts.label}, host);
+  const xs = pts[0].values.map(v => v.x);
+  const maxY = niceMax(Math.max(...pts.flatMap(s => s.values.map(v => v.y))));
+  const X = i => m.l + i / (xs.length - 1) * (W - m.l - m.r);
+  const Y = v => H - m.b - v / maxY * (H - m.t - m.b);
+  for (let i = 0; i <= 4; i++){const v = maxY * i / 4; el("line", {x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: css("--grid")}, svg); el("text", {x: m.l - 8, y: Y(v) + 4, "text-anchor": "end"}, svg).textContent = eurK(v)}
+  const step = Math.ceil(xs.length / (opts.ticks || 8));
+  xs.forEach((x, i) => { if (opts.tick(x, i, step)) el("text", {x: X(i), y: H - 6, "text-anchor": "middle"}, svg).textContent = opts.fmtX(x) });
+  pts.forEach(s => { el("path", {d: s.values.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(v.y).toFixed(1)).join(""), fill: "none", stroke: css(s.color), "stroke-width": 2, "stroke-linejoin": "round"}, svg) });
+  if (opts.endLabels) {
+    // Label each line just left of its last point; push labels apart so they never overlap.
+    const labs = pts.map(s => ({name: s.name, y: Y(s.values[s.values.length-1].y)})).sort((a, b) => a.y - b.y);
+    labs.forEach((l, i) => { l.ly = i === 0 ? l.y - 10 : Math.max(l.y + 18, labs[i-1].ly + 15) });
+    labs.forEach(l => el("text", {x: W - m.r - 2, y: l.ly, "text-anchor": "end", style: "fill:var(--text-primary)"}, svg).textContent = l.name);
+  }
+  const cross = el("line", {y1: m.t, y2: H - m.b, stroke: css("--text-secondary"), "stroke-width": 1, opacity: 0}, svg);
+  const dots = pts.map(s => el("circle", {r: 4, fill: css(s.color), stroke: css("--surface-1"), "stroke-width": 2, opacity: 0}, svg));
+  const hit = el("rect", {x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent"}, svg);
+  hit.addEventListener("mousemove", e => {
+    const r = svg.getBoundingClientRect(); const px = (e.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(xs.length - 1, Math.round((px - m.l) / (W - m.l - m.r) * (xs.length - 1))));
+    cross.setAttribute("x1", X(i)); cross.setAttribute("x2", X(i)); cross.setAttribute("opacity", .5);
+    dots.forEach((d, k) => { d.setAttribute("cx", X(i)); d.setAttribute("cy", Y(pts[k].values[i].y)); d.setAttribute("opacity", 1) });
+    showTip(e, `<b>${opts.fmtTip(xs[i])}</b>` + pts.map(s => `${pts.length > 1 ? s.name + ": " : ""}${eur(s.values[i].y)}` + (s.values[i].n ? ` <span style="color:var(--text-secondary)">· ${s.values[i].n.toLocaleString("en-IE")} sales</span>` : "")).join("<br>"));
+  });
+  hit.addEventListener("mouseleave", () => { hideTip(); cross.setAttribute("opacity", 0); dots.forEach(d => d.setAttribute("opacity", 0)) });
+}
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function drawC1(){
+  const ms = Object.keys(D.month).sort();
+  lineChart(document.getElementById("c1"), [{name: "National", color: "--series-1", values: ms.map(k => ({x: k, y: D.month[k].median, n: D.month[k].count}))}],
+    {label: "National monthly median sale price", tick: (x) => x.endsWith("-01") && (+x.slice(0,4)) % 2 === 0, fmtX: x => x.slice(0,4), fmtTip: x => MONTHS[+x.slice(5)-1] + " " + x.slice(0,4)});
+}
+
+// Chart 2: horizontal bars
+function drawC2(){
+  const host = document.getElementById("c2"); host.innerHTML = "";
+  const rows = counties.filter(c => cy(c, lastY)).map(c => ({c, v: cy(c, lastY).median, n: cy(c, lastY).count, ch: cy(c, prevY) ? (cy(c, lastY).median / cy(c, prevY).median - 1) * 100 : null})).sort((a, b) => b.v - a.v);
+  const W = host.clientWidth || 1000, rh = 22, m = {l: 92, r: 64, t: 4}, H = m.t + rows.length * rh;
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Median price by county"}, host);
+  const max = niceMax(rows[0].v), X = v => v / max * (W - m.l - m.r);
+  rows.forEach((r, i) => {
+    const y = m.t + i * rh;
+    el("text", {x: m.l - 8, y: y + 15, "text-anchor": "end", style: "fill:var(--text-primary)"}, svg).textContent = r.c;
+    const w = Math.max(4, X(r.v));
+    el("path", {d: `M${m.l},${y+3} h${w-4} a4,4 0 0 1 4,4 v${rh-14} a4,4 0 0 1 -4,4 h${-(w-4)} z`, fill: css("--series-1")}, svg);
+    el("text", {x: m.l + w + 6, y: y + 15}, svg).textContent = eurK(r.v);
+    if (r.ch !== null) el("text", {x: W - 4, y: y + 15, "text-anchor": "end"}, svg).textContent = pct(r.ch);
+    const hit = el("rect", {x: 0, y, width: W, height: rh, fill: "transparent"}, svg);
+    hit.addEventListener("mousemove", e => showTip(e, `<b>${r.c}, ${lastY}</b>Median ${eur(r.v)}<br>${r.n.toLocaleString("en-IE")} sales` + (r.ch !== null ? `<br>${pct(r.ch)} on ${prevY}` : "")));
+    hit.addEventListener("mouseleave", hideTip);
+  });
+  document.getElementById("t2").innerHTML = `<table><tr><th>County</th><th>Median ${lastY}</th><th>Sales</th><th>Median ${prevY}</th><th>Change</th></tr>` + rows.map(r => `<tr><td>${r.c}</td><td>${eur(r.v)}</td><td>${r.n.toLocaleString("en-IE")}</td><td>${cy(r.c, prevY) ? eur(cy(r.c, prevY).median) : "–"}</td><td>${r.ch !== null ? pct(r.ch) : "–"}</td></tr>`).join("") + "</table>";
+}
+
+// Chart 3: county vs national by year
+const sel = document.getElementById("county");
+sel.innerHTML = counties.map(c => `<option${c === "Cork" ? " selected" : ""}>${c}</option>`).join("");
+function drawC3(){
+  const c = sel.value;
+  const ys = years.filter(y => cy(c, y));
+  document.getElementById("lg3").innerHTML = `<span><i style="background:var(--series-1)"></i>${c}</span><span><i style="background:var(--series-2)"></i>National</span>`;
+  lineChart(document.getElementById("c3"), [
+    {name: c, color: "--series-1", values: ys.map(y => ({x: y, y: cy(c, y).median, n: cy(c, y).count}))},
+    {name: "National", color: "--series-2", values: ys.map(y => ({x: y, y: D.year[y].median, n: D.year[y].count}))},
+  ], {label: c + " against the national median", h: 260, endLabels: true, tick: (x, i) => i % 2 === 0 || i === ys.length - 1, fmtX: x => x, fmtTip: x => x});
+}
+sel.addEventListener("change", drawC3);
+
+function drawAll(){drawC1(); drawC2(); drawC3()}
+drawAll();
+addEventListener("resize", () => { clearTimeout(window._r); window._r = setTimeout(drawAll, 150) });
+document.getElementById("theme").addEventListener("click", () => {
+  const dark = getComputedStyle(document.querySelector(".viz-root")).colorScheme === "dark";
+  document.documentElement.setAttribute("data-theme", dark ? "light" : "dark"); drawAll();
+});
+</script>
+</body>
+</html>
