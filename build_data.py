@@ -1,7 +1,7 @@
 import json, statistics, sys
 from collections import defaultdict
 sys.path.insert(0, '.')
-from src.ppr import new_client, download, file_lines, iter_sales
+from src.ppr import COUNTIES, new_client, download, file_lines, iter_sales
 
 out = sys.argv[1]
 with new_client() as c:
@@ -9,7 +9,7 @@ with new_client() as c:
 cy = defaultdict(list); m = defaultdict(list); cnt_new = defaultdict(lambda: [0, 0]); yr = defaultdict(list)
 for s in iter_sales(file_lines("PPR-ALL.zip", body)):
     p = s["priceEur"]
-    if p is None or s["notFullMarketPrice"] or p < 10000:
+    if p is None or s["notFullMarketPrice"] or p < 10000 or s["county"] not in COUNTIES:
         continue
     y = s["dateOfSale"][:4]
     cy[(s["county"], y)].append(p)
