@@ -9,6 +9,6 @@ A one-page dashboard of median house prices in Ireland, by month and by county, 
 - `./build.sh` re-downloads the register and rebuilds `index.html`.
 
 ## Data and licence
-Data: Residential Property Price Register, Property Services Regulatory Authority (propertypriceregister.ie), published under CC BY 4.0. This project is not affiliated with the PSRA.
+Data: Residential Property Price Register © Property Services Regulatory Authority (propertypriceregister.ie), re-used under the PSRA's re-use terms: https://www.psr.ie/re-use-of-public-sector-information/. This project is not affiliated with the PSRA.
 
 Built by Murilo Reis.

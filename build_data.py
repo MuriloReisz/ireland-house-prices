@@ -22,7 +22,7 @@ data = {
   "year": {k: {"median": med(v), "count": len(v)} for k, v in sorted(yr.items())},
   "month": {k: {"median": med(v), "count": len(v)} for k, v in sorted(m.items())},
   "newVsSecondHand": {y: {"new": a, "secondHand": b} for y, (a, b) in sorted(cnt_new.items())},
-  "source": "Residential Property Price Register, PSRA (propertypriceregister.ie), CC BY 4.0",
+  "source": "Residential Property Price Register © Property Services Regulatory Authority (propertypriceregister.ie), re-used under the PSRA's re-use terms: https://www.psr.ie/re-use-of-public-sector-information/",
   "note": "Full-market-price sales only. New homes are often listed without 13.5% VAT.",
 }
 json.dump(data, open(out, "w"))
