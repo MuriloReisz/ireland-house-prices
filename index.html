@@ -5,6 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What Irish homes really sell for · Property Price Register dashboard</title>
 <meta name="description" content="Median sale prices for every county in Ireland since 2010, from the official Residential Property Price Register.">
+<link rel="canonical" href="https://muriloreisz.com/ireland-house-prices/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="What Irish homes really sell for · Property Price Register dashboard">
+<meta property="og:description" content="Median sale prices for every county in Ireland since 2010, from the official Residential Property Price Register.">
+<meta property="og:url" content="https://muriloreisz.com/ireland-house-prices/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="What Irish homes really sell for · Property Price Register dashboard">
+<meta name="twitter:description" content="Median sale prices for every county in Ireland since 2010, from the official Residential Property Price Register.">
+<meta name="twitter:url" content="https://muriloreisz.com/ireland-house-prices/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "name": "Median house prices in Ireland, by month and by county",
+  "description": "Median sale prices for every county in Ireland since 2010, from the official Residential Property Price Register. Full-market-price sales only. New homes are often listed without 13.5% VAT.",
+  "url": "https://muriloreisz.com/ireland-house-prices/",
+  "creator": {"@type": "Person", "@id": "https://muriloreisz.com/#murilo", "name": "Murilo Reis", "url": "https://muriloreisz.com"},
+  "isBasedOn": "https://www.propertypriceregister.ie/",
+  "spatialCoverage": {"@type": "Place", "name": "Ireland"},
+  "temporalCoverage": "2010/2026"
+}
+</script>
 <style>
 .viz-root{color-scheme:light;--surface-0:#f6f6f4;--surface-1:#ffffff;--border:#e4e4e0;--grid:#ececea;--text-primary:#191919;--text-secondary:#666666;--series-1:#257de0;--series-2:#f47230;--up:#257de0;--down:#ec4647;--muted:#c9c9c4}
 @media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface-0:#111111;--surface-1:#191919;--border:#2c2c2c;--grid:#262626;--text-primary:#efefef;--text-secondary:#9c9c9c;--series-1:#338ced;--series-2:#e76624;--up:#338ced;--down:#eb6263;--muted:#3a3a3a}}
@@ -73,6 +95,11 @@ footer a{color:inherit}
     </div>
     <div class="legend" id="lg3"></div>
     <div id="c3"></div>
+  </div>
+
+  <div class="card">
+    <h2>About this data</h2>
+    <p class="sub">The figures come from the Residential Property Price Register, which the Property Services Regulatory Authority (PSRA) publishes from stamp duty returns filed with the Revenue Commissioners. A median is the middle sale price: half of the sales in a given month, year or county were for less and half were for more. The period covered is 2010 to <span class="yr">2026</span>. This page leaves out the sales the register marks as not full market price. For new homes, the register says the price shown should not include VAT at 13.5%. The PSRA says the register is not intended as a property price index and that it does not edit the data it receives, so errors in a return appear here too.</p>
   </div>
 
   <footer>Data: Residential Property Price Register, Property Services Regulatory Authority (propertypriceregister.ie), CC BY 4.0. Excludes sales marked "not full market price". New homes are often listed without 13.5% VAT, so add it when you compare with second-hand homes. Built by Murilo Reis with Python and plain SVG.</footer>
